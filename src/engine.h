@@ -36,6 +36,8 @@ class Engine {
   void sethashsize(int megabytes);
   void setevallevel(int level);
   void runsearch(bool updateBoard);
+  void datagen(int n, int level, int softnodes, int hardnodes,
+               const std::string &outputPrefix);
 
 public:
   friend class Searcher;
@@ -43,8 +45,8 @@ public:
   void bench();
   void spawnworker(int threadIndex);
   void evalscale(int level, std::string inputfile);
-  void datagen(int n, int level, int softnodes, int hardnodes,
-               std::string outputfile);
+  static int rundatagen(int threads, int n, int level, int softnodes,
+                        int hardnodes);
   void bookgen(int lowerbound, int upperbound, int n, std::string outputfile);
   void filter(int lowerbound, int upperbound, int softnodes, int hardnodes,
               std::string inputfile, std::string outputfile);

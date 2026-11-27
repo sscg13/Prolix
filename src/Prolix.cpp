@@ -95,7 +95,6 @@ int main(int argc, char *argv[]) {
                      "evallevel softnodelimit hardnodelimit";
         return 0;
       }
-      std::string extension = ".data";
       int threads = atoi(argv[2]);
       int positions = atoi(argv[3]);
       int evallevel = atoi(argv[4]);
@@ -107,19 +106,13 @@ int main(int argc, char *argv[]) {
       std::cout << "Eval level: " << leveldescription << std::endl;
       std::cout << "Soft node limit: " << softnodes << std::endl;
       std::cout << "Hard node limit: " << hardnodes << std::endl;
-      std::vector<std::thread> datagenerators(threads);
-      std::vector<Engine> Engines(threads);
-      for (int i = 0; i < threads; i++) {
-        std::string outputfile = std::to_string(i) + extension;
-        Engines[i].startup();
-        datagenerators[i] =
-            std::thread(&Engine::datagen, &Engines[i], positions, evallevel,
-                        softnodes, hardnodes, outputfile);
+      try {
+        return Engine::rundatagen(threads, positions, evallevel, softnodes,
+                                 hardnodes);
+      } catch (const std::exception &error) {
+        std::cerr << "Datagen: " << error.what() << '\n';
+        return EXIT_FAILURE;
       }
-      for (auto &thread : datagenerators) {
-        thread.join();
-      }
-      return 0;
     }
     if (std::string(argv[1]) == "bookgen") {
       if (argc < 6) {

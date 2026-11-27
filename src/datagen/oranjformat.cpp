@@ -28,7 +28,7 @@ void Oranjformat::initialize(const Board &Bitboards, int eval) {
 
 void Oranjformat::push(int move, int score) { moves.emplace_back(move, score); }
 
-void Oranjformat::writewithwdl(std::ofstream &output, int wdl) {
+void Oranjformat::writewithwdl(std::ostream &output, int wdl) {
   initialpos.wdl = wdl;
   moves.emplace_back(0, 0);
   output.write(reinterpret_cast<const char *>(&initialpos), 32);

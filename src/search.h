@@ -75,7 +75,7 @@ public:
   void syncwith(Engine &engine);
   int iterative();
   int datagenautoplayplain();
-  int datagenautoplayoranjformat();
+  int datagenautoplayoranjformat(std::ostream &output);
   void bookgenautoplay(int lowerbound, int upperbound);
 
   friend class Engine;

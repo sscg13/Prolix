@@ -27,6 +27,6 @@ class Oranjformat {
 public:
   void initialize(const Board &Bitboards, int eval);
   void push(int move, int score);
-  void writewithwdl(std::ofstream &output, int wdl);
+  void writewithwdl(std::ostream &output, int wdl);
   int positioncount(); // meant to be called after writewithwdl
 };
