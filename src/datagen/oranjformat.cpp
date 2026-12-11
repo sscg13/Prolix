@@ -1,14 +1,15 @@
 #include "oranjformat.h"
 
-PackedBoard::PackedBoard(const Board &Bitboards, int eval)
+PackedBoard::PackedBoard(const Board &Bitboards, int eval, U16 fullmoveNumber)
     : occupancy(Bitboards.Bitboards[0] | Bitboards.Bitboards[1]), pieces{},
       stm((Bitboards.position & 1) << 7), halfmove(Bitboards.position >> 1),
-      fullmove(0), score((I16)eval), wdl(0), padding(0) {
+      fullmove(fullmoveNumber), score((I16)eval), wdl(0), padding(0) {
   U64 occupied = occupancy;
   int i = 0;
   while (occupied) {
     int square = __builtin_ctzll(occupied);
-    pieces[i / 2] |= (((U8)Bitboards.pieces[square]) << (4 * (i & 1)));
+    const int piece = Bitboards.pieces[square] - 2;
+    pieces[i / 2] |= piece << (4 * (i & 1));
     occupied &= (occupied - 1);
     i++;
   }
@@ -21,8 +22,9 @@ MoveScorePair::MoveScorePair(int mov, int eval)
   }
 }
 
-void Oranjformat::initialize(const Board &Bitboards, int eval) {
-  initialpos = PackedBoard(Bitboards, eval);
+void Oranjformat::initialize(const Board &Bitboards, int eval,
+                             U16 fullmoveNumber) {
+  initialpos = PackedBoard(Bitboards, eval, fullmoveNumber);
   moves.clear();
 }
 

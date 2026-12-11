@@ -10,7 +10,7 @@ struct [[gnu::packed]] PackedBoard {
   U8 wdl;
   U8 padding;
   PackedBoard() = default;
-  PackedBoard(const Board &Bitboards, int eval);
+  PackedBoard(const Board &Bitboards, int eval, U16 fullmoveNumber);
 };
 
 struct [[gnu::packed]] MoveScorePair {
@@ -25,7 +25,7 @@ class Oranjformat {
   std::vector<MoveScorePair> moves;
 
 public:
-  void initialize(const Board &Bitboards, int eval);
+  void initialize(const Board &Bitboards, int eval, U16 fullmoveNumber);
   void push(int move, int score);
   void writewithwdl(std::ostream &output, int wdl);
   int positioncount(); // meant to be called after writewithwdl

@@ -206,12 +206,13 @@ int Searcher::datagenautoplayplain() {
   return maxmove;
 }
 int Searcher::datagenautoplayoranjformat(std::ostream &output) {
+  constexpr int openingPlies = 8;
   resetauxdata();
   int seed = mt() % 360;
   Bitboards.parseFEN(get129600FEN(seed, seed));
   int result;
   int moves[maxmoves];
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < openingPlies; i++) {
     int num_moves = Bitboards.generatemoves(i & 1, 0, moves);
     if (num_moves == 0) {
       return 0;
@@ -220,7 +221,8 @@ int Searcher::datagenautoplayoranjformat(std::ostream &output) {
     Bitboards.makemove(moves[rand_move], 0);
   }
   eval.init(Bitboards);
-  if (Bitboards.generatemoves(0, 0, moves) == 0) {
+  if (Bitboards.repetitions() >= 2 ||
+      Bitboards.generatemoves(0, 0, moves) == 0) {
     return 0;
   }
   int balance = quiesce(-SCORE_INF, SCORE_INF, 0, true);
@@ -228,7 +230,7 @@ int Searcher::datagenautoplayoranjformat(std::ostream &output) {
     return 0;
   }
   Oranjformat game;
-  game.initialize(Bitboards, 0);
+  game.initialize(Bitboards, 0, 1 + openingPlies / 2);
   bool finished = false;
   int wincount = 0;
   int drawcount = 0;
@@ -236,18 +238,12 @@ int Searcher::datagenautoplayoranjformat(std::ostream &output) {
   while (!finished && !datagenStop.load(std::memory_order_relaxed)) {
     int color = Bitboards.position & 1;
     int score = iterative();
-    if (datagenStop.load(std::memory_order_relaxed)) {
+    // null move?
+    if (datagenStop.load(std::memory_order_relaxed) || bestmove <= 0) {
       return 0;
     }
-    // Filter criteria: best (next) move non-capture, score not mate score, not
-    // in check, halfmove less than 40
     game.push(bestmove, score * (1 - 2 * color));
-    if (bestmove == 0) {
-      std::cout << "Null best move? mitigating by using proper null move \n";
-      Bitboards.makenullmove();
-    } else {
-      Bitboards.makemove(bestmove, 0);
-    }
+    Bitboards.makemove(bestmove, 0);
     ply++;
     if (abs(score) >= 1000) {
       wincount++;
@@ -293,9 +289,7 @@ int Searcher::datagenautoplayoranjformat(std::ostream &output) {
       finished = true;
       result = 1;
     }
-    if (bestmove > 0) {
-      eval.init(Bitboards);
-    }
+    eval.init(Bitboards);
   }
   if (!finished) {
     return 0;
